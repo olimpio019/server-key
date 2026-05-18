@@ -7,7 +7,26 @@ export function renderUnlock() {
   if (!session) return null;
 
   let progress = getUnlockProgress(session.userId);
-  let currentStep = progress.completed ? 4 : progress.paymentConfirmed ? 3 : progress.usbConnected ? 2 : 1;
+
+  // Pagamento vem antes do USB: ignora USB salvo sem pagamento confirmado
+  if (progress.usbConnected && !progress.paymentConfirmed) {
+    progress = { ...progress, usbConnected: false };
+    saveUnlockProgress(session.userId, progress);
+  }
+
+  const paymentFromUrl = confirmPaymentFromUrl();
+  if (paymentFromUrl) {
+    progress = { ...progress, paymentConfirmed: true };
+    saveUnlockProgress(session.userId, progress);
+  }
+
+  let currentStep = progress.completed
+    ? 4
+    : progress.paymentConfirmed && progress.usbConnected
+      ? 3
+      : progress.paymentConfirmed
+        ? 2
+        : 1;
 
   const container = document.createElement('div');
   container.className = 'page page--unlock';
@@ -29,8 +48,8 @@ export function renderUnlock() {
         <aside class="steps-panel">
           <h2>Processo de desbloqueio</h2>
           <ol class="steps">
-            ${stepItem(1, 'Conexão USB', 'Conecte o dispositivo ao computador', currentStep)}
-            ${stepItem(2, 'Pagamento', 'Libere a licença de desbloqueio', currentStep)}
+            ${stepItem(1, 'Pagamento', 'Libere a licença de desbloqueio', currentStep)}
+            ${stepItem(2, 'Conexão USB', 'Conecte o dispositivo ao computador', currentStep)}
             ${stepItem(3, 'Ativação', 'Aplicar chave no sistema', currentStep)}
           </ol>
           <div class="session-info">
@@ -49,8 +68,8 @@ export function renderUnlock() {
   }
 
   function renderStepContent() {
-    if (currentStep === 1) return renderUsbStep();
-    if (currentStep === 2) return renderPaymentStep();
+    if (currentStep === 1) return renderPaymentStep();
+    if (currentStep === 2) return renderUsbStep();
     if (currentStep >= 3) return renderActivationStep();
     return '';
   }
@@ -62,7 +81,7 @@ export function renderUnlock() {
           <span class="step-icon step-icon--usb">${usbIcon()}</span>
           <div>
             <h3>Conecte o celular via USB</h3>
-            <p>Conecte o cabo USB do seu celular ao computador e autorize a depuração USB quando solicitado.</p>
+            <p>Pagamento confirmado. Conecte o cabo USB do celular ao computador e autorize a depuração USB quando solicitado.</p>
           </div>
         </div>
 
@@ -95,7 +114,7 @@ export function renderUnlock() {
           <span class="step-icon step-icon--payment">${lockIcon()}</span>
           <div>
             <h3>Pagamento da licença</h3>
-            <p>Para continuar o desbloqueio, é necessário efetuar o pagamento da licença Server Key.</p>
+            <p>Efetue o pagamento para liberar o desbloqueio. Após a confirmação, você conectará o celular via USB.</p>
           </div>
         </div>
 
@@ -126,7 +145,7 @@ export function renderUnlock() {
         </div>
 
         <p class="card__footnote payment-note">
-          Você será redirecionado para nossa página de checkout segura. O desbloqueio continuará automaticamente após a confirmação do pagamento.
+          Você será redirecionado para nossa página de checkout segura. Após o pagamento, configure o retorno para esta página com <code class="inline-code">?pagamento=ok</code> na URL.
         </p>
       </div>
     `;
@@ -182,7 +201,7 @@ export function renderUnlock() {
       render();
     });
 
-    if (currentStep === 3 && !progress.completed) {
+    if (currentStep === 3 && !progress.completed && progress.usbConnected) {
       runActivationAnimation();
     }
   }
@@ -208,7 +227,7 @@ export function renderUnlock() {
 
     progress = { ...progress, usbConnected: true };
     saveUnlockProgress(session.userId, progress);
-    currentStep = 2;
+    currentStep = 3;
 
     statusEl.className = 'device-status device-status--success';
     statusEl.innerHTML = `
@@ -249,6 +268,22 @@ export function renderUnlock() {
 
   render();
   return container;
+}
+
+function confirmPaymentFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const paid =
+    params.get('pagamento') === 'ok' ||
+    params.get('paid') === '1' ||
+    params.get('payment') === 'success';
+  if (paid) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('pagamento');
+    url.searchParams.delete('paid');
+    url.searchParams.delete('payment');
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+  }
+  return paid;
 }
 
 function stepItem(num, title, desc, current) {
