@@ -1,12 +1,21 @@
 const UNLOCK_KEY = 'serverkey_unlock_progress';
 
+const DEFAULT_PROGRESS = {
+  selectedService: null,
+  paymentConfirmed: false,
+  usbConnected: false,
+  accountEmail: '',
+  accountVerified: false,
+  completed: false,
+};
+
 export function getUnlockProgress(userId) {
   try {
     const raw = localStorage.getItem(UNLOCK_KEY);
     const all = raw ? JSON.parse(raw) : {};
-    return all[userId] || { usbConnected: false, paymentConfirmed: false, completed: false };
+    return { ...DEFAULT_PROGRESS, ...(all[userId] || {}) };
   } catch {
-    return { usbConnected: false, paymentConfirmed: false, completed: false };
+    return { ...DEFAULT_PROGRESS };
   }
 }
 
@@ -19,4 +28,9 @@ export function saveUnlockProgress(userId, progress) {
   } catch {
     /* ignore */
   }
+}
+
+export function isProcessComplete(progress, service) {
+  if (service.requiresUsb) return progress.usbConnected;
+  return progress.accountVerified;
 }

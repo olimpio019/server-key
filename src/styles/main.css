@@ -411,6 +411,161 @@ body::before {
   width: 100%;
 }
 
+.unlock-layout--wide {
+  max-width: 1040px;
+}
+
+/* Service selection */
+.service-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.service-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.125rem;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.service-card:hover {
+  border-color: var(--border-strong);
+  background: rgba(59, 158, 255, 0.06);
+}
+
+.service-card--selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  box-shadow: 0 0 0 1px rgba(59, 158, 255, 0.2);
+}
+
+.service-card__icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.service-card__icon--google {
+  background: rgba(66, 133, 244, 0.12);
+}
+
+.service-card__icon--microsoft {
+  background: rgba(0, 164, 239, 0.1);
+}
+
+.service-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.service-card__body strong {
+  font-size: 0.9375rem;
+}
+
+.service-card__body span {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.service-card__check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.service-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.service-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pricing-card--service {
+  margin-bottom: 1.5rem;
+}
+
+.pricing-card__service-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.pricing-card__service-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.pricing-card__service-name {
+  display: block;
+  font-size: 0.9375rem;
+  margin-bottom: 0.25rem;
+}
+
+.pricing-card__service-header strong,
+.pricing-card__service-header .price-muted {
+  font-size: 1.125rem;
+  color: var(--accent);
+}
+
+.price-muted {
+  font-weight: 500;
+  font-size: 0.875rem !important;
+  color: var(--text-muted) !important;
+}
+
+.btn--sm-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.account-form {
+  margin-bottom: 1rem;
+}
+
 .steps-panel h2 {
   font-size: 0.875rem;
   text-transform: uppercase;
